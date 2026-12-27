@@ -1,6 +1,6 @@
 import pytest
 
-from temperature import convert_temperature, convert_temperatures, is_freezing, to_all_units
+from temperature import convert_temperature, convert_temperatures, is_freezing, main, to_all_units
 
 ABSOLUTE_ZERO = {"C": -273.15, "F": -459.67, "K": 0, "R": 0}
 UNIT_PAIRS = [(a, b) for a in "CFKR" for b in "CFKR"]
@@ -191,3 +191,68 @@ def test_to_all_units_absolute_zero(unit):
 def test_to_all_units_just_below_absolute_zero_raises(unit):
     with pytest.raises(ValueError, match="below absolute zero"):
         to_all_units(ABSOLUTE_ZERO[unit] - 0.001, unit)
+
+
+def test_cli_prints_rounded_value_and_unit(capsys):
+    assert main(["25", "C", "F"]) == 0
+    assert capsys.readouterr().out == "77.00 F\n"
+
+
+def test_cli_accepts_lowercase_units_and_negative_values(capsys):
+    assert main(["-40", "c", "f"]) == 0
+    assert capsys.readouterr().out == "-40.00 F\n"
+
+
+def test_cli_rounds_to_two_decimals(capsys):
+    assert main(["1", "F", "C"]) == 0
+    assert capsys.readouterr().out == "-17.22 C\n"
+
+
+def test_cli_prints_zero_instead_of_negative_zero(capsys):
+    assert main(["-0.001", "C", "C"]) == 0
+    assert capsys.readouterr().out == "0.00 C\n"
+
+
+def test_cli_overflowing_result_prints_error_and_fails(capsys):
+    assert main(["1e308", "C", "F"]) != 0
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "Error" in captured.err
+
+
+@pytest.mark.parametrize(
+    "args, message",
+    [
+        (["25", "X", "F"], "Unknown unit"),
+        (["25", "C", "X"], "Unknown unit"),
+        (["abc", "C", "F"], "not a number"),
+        (["nan", "C", "F"], "NaN"),
+        (["inf", "C", "F"], "finite"),
+        (["-300", "C", "F"], "below absolute zero"),
+    ],
+)
+def test_cli_bad_input_prints_error_and_fails(args, message, capsys):
+    assert main(args) != 0
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert message in captured.err
+    assert "Traceback" not in captured.err
+
+
+def test_cli_without_arguments_shows_usage(capsys):
+    with pytest.raises(SystemExit) as exit_info:
+        main([])
+    assert exit_info.value.code != 0
+    assert "usage:" in capsys.readouterr().err
+
+
+def test_cli_as_script(tmp_path):
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    script = Path(__file__).parent / "temperature.py"
+    ok = subprocess.run([sys.executable, str(script), "25", "C", "F"], capture_output=True, text=True)
+    assert (ok.returncode, ok.stdout) == (0, "77.00 F\n")
+    bad = subprocess.run([sys.executable, str(script), "25", "C", "X"], capture_output=True, text=True)
+    assert bad.returncode != 0 and "Traceback" not in bad.stderr
