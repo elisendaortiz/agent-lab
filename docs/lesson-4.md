@@ -1,6 +1,7 @@
 ---
-lesson: 4
-title: "Claude inside GitHub"
+layout: default
+title: "Lesson 4: Claude inside GitHub"
+nav_order: 4
 ---
 
 # Lesson 4: Claude inside GitHub

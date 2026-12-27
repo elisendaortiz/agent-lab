@@ -1,5 +1,7 @@
 ---
+layout: default
 title: "Cheat sheet"
+nav_order: 7
 ---
 
 # Remember
