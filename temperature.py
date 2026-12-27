@@ -1,6 +1,7 @@
 """Temperature conversion between Celsius, Fahrenheit, Kelvin and Rankine."""
 
 import math
+from collections.abc import Iterable
 
 
 def convert_temperature(value: float, from_unit: str, to_unit: str) -> float:
@@ -43,3 +44,15 @@ def convert_temperature(value: float, from_unit: str, to_unit: str) -> float:
     if target == "R":
         return kelvin * 9 / 5
     return kelvin
+
+
+
+def convert_temperatures(
+    values: Iterable[float], from_unit: str, to_unit: str
+) -> list[float]:
+    """Convert each temperature in values between units and return a list.
+
+    Each value goes through convert_temperature, so an invalid value raises the
+    same ValueError. An empty input returns an empty list.
+    """
+    return [convert_temperature(value, from_unit, to_unit) for value in values]
