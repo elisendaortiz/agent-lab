@@ -66,3 +66,20 @@ def convert_temperatures(
             convert_temperature(0.0, from_unit, to_unit)
             raise ValueError(f"Invalid value at position {index}: {error}") from error
     return result
+
+
+def to_all_units(value: float, unit: str) -> dict[str, float]:
+    """Return the temperature in every supported unit, keyed by "C", "F", "K" and "R".
+
+    Units and errors are the same as for convert_temperature.
+
+    For example, to_all_units(100, "C") returns approximately (results are not rounded):
+
+        {"C": 100, "F": 212, "K": 373.15, "R": 671.67}
+    """
+    return {
+        "C": convert_temperature(value, unit, "C"),
+        "F": convert_temperature(value, unit, "F"),
+        "K": convert_temperature(value, unit, "K"),
+        "R": convert_temperature(value, unit, "R"),
+    }
