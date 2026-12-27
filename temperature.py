@@ -66,3 +66,11 @@ def convert_temperatures(
             convert_temperature(0.0, from_unit, to_unit)
             raise ValueError(f"Invalid value at position {index}: {error}") from error
     return result
+
+
+def is_freezing(value: float, unit: str) -> bool:
+    """True at or below the freezing point of water.
+
+    Units and errors are the same as for convert_temperature.
+    """
+    return convert_temperature(value, unit, "C") < 0

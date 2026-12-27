@@ -1,6 +1,6 @@
 import pytest
 
-from temperature import convert_temperature, convert_temperatures
+from temperature import convert_temperature, convert_temperatures, is_freezing
 
 ABSOLUTE_ZERO = {"C": -273.15, "F": -459.67, "K": 0, "R": 0}
 UNIT_PAIRS = [(a, b) for a in "CFKR" for b in "CFKR"]
@@ -126,3 +126,34 @@ def test_list_unknown_unit_error_has_no_position():
     with pytest.raises(ValueError) as info:
         convert_temperatures([1, 2], "X", "C")
     assert "position" not in str(info.value)
+
+
+@pytest.mark.parametrize(
+    "value, unit, expected",
+    [
+        (-10, "C", True),
+        (10, "C", False),
+        (20, "F", True),
+        (50, "F", False),
+        (260, "K", True),
+        (300, "K", False),
+        (480, "R", True),
+        (500, "R", False),
+        (-10, "c", True),
+    ],
+)
+def test_is_freezing(value, unit, expected):
+    assert is_freezing(value, unit) is expected
+
+
+@pytest.mark.parametrize(
+    "value, unit, message",
+    [
+        (1, "X", "Unknown unit"),
+        (-300, "C", "below absolute zero"),
+        (float("nan"), "C", "NaN"),
+    ],
+)
+def test_is_freezing_invalid_input_raises(value, unit, message):
+    with pytest.raises(ValueError, match=message):
+        is_freezing(value, unit)
