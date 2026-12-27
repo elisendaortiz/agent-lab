@@ -1,4 +1,4 @@
-"""Temperature conversion between Celsius, Fahrenheit and Kelvin."""
+"""Temperature conversion between Celsius, Fahrenheit, Kelvin and Rankine."""
 
 import math
 
@@ -6,7 +6,7 @@ import math
 def convert_temperature(value: float, from_unit: str, to_unit: str) -> float:
     """Convert a temperature between units.
 
-    Units are "C", "F" or "K", in either case. The result is not rounded.
+    Units are "C", "F", "K" or "R" (Rankine), in either case. The result is not rounded.
 
     Raises:
         ValueError: If a unit is unknown, or value is NaN or below absolute zero.
@@ -14,8 +14,10 @@ def convert_temperature(value: float, from_unit: str, to_unit: str) -> float:
     source = from_unit.upper()
     target = to_unit.upper()
     for original, unit in ((from_unit, source), (to_unit, target)):
-        if unit not in ("C", "F", "K"):
-            raise ValueError(f"Unknown unit {original!r}: expected 'C', 'F' or 'K'")
+        if unit not in ("C", "F", "K", "R"):
+            raise ValueError(
+                f"Unknown unit {original!r}: expected 'C', 'F', 'K' or 'R'"
+            )
 
     if math.isnan(value):
         raise ValueError("Temperature must be a number, got NaN")
@@ -24,6 +26,8 @@ def convert_temperature(value: float, from_unit: str, to_unit: str) -> float:
         kelvin = value + 273.15
     elif source == "F":
         kelvin = (value + 459.67) * 5 / 9
+    elif source == "R":
+        kelvin = value * 5 / 9
     else:
         kelvin = value
 
@@ -36,4 +40,6 @@ def convert_temperature(value: float, from_unit: str, to_unit: str) -> float:
         return kelvin - 273.15
     if target == "F":
         return kelvin * 9 / 5 - 459.67
+    if target == "R":
+        return kelvin * 9 / 5
     return kelvin

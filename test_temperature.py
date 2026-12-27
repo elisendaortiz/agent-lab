@@ -2,8 +2,8 @@ import pytest
 
 from temperature import convert_temperature
 
-ABSOLUTE_ZERO = {"C": -273.15, "F": -459.67, "K": 0}
-UNIT_PAIRS = [(a, b) for a in "CFK" for b in "CFK"]
+ABSOLUTE_ZERO = {"C": -273.15, "F": -459.67, "K": 0, "R": 0}
+UNIT_PAIRS = [(a, b) for a in "CFKR" for b in "CFKR"]
 
 
 @pytest.mark.parametrize(
@@ -23,6 +23,12 @@ UNIT_PAIRS = [(a, b) for a in "CFK" for b in "CFK"]
         (373.15, "K", "C", 100),
         (273.15, "K", "F", 32),
         (373.15, "K", "F", 212),
+        (0, "C", "R", 491.67),
+        (212, "F", "R", 671.67),
+        (100, "K", "R", 180),
+        (491.67, "R", "C", 0),
+        (671.67, "R", "F", 212),
+        (180, "R", "K", 100),
     ],
 )
 def test_known_values(value, from_unit, to_unit, expected):
@@ -36,13 +42,14 @@ def test_absolute_zero(from_unit, to_unit):
     assert result == ABSOLUTE_ZERO[to_unit]
 
 
-@pytest.mark.parametrize("unit", ["C", "F", "K"])
+@pytest.mark.parametrize("unit", ["C", "F", "K", "R"])
 def test_same_unit_returns_value_unchanged(unit):
     assert convert_temperature(12.3, unit, unit) == 12.3
 
 
 def test_units_are_case_insensitive():
     assert convert_temperature(100, "c", "f") == pytest.approx(212)
+    assert convert_temperature(180, "r", "k") == pytest.approx(100)
 
 
 @pytest.mark.parametrize("from_unit, to_unit", UNIT_PAIRS)
