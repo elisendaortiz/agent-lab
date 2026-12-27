@@ -77,5 +77,5 @@ def to_all_units(value: float, unit: str) -> dict[str, float]:
         "C": convert_temperature(value, unit, "C"),
         "F": convert_temperature(value, unit, "F"),
         "K": convert_temperature(value, unit, "K"),
-        "R": convert_temperature(value, unit, "F"),
+        "R": convert_temperature(value, unit, "R"),
     }
