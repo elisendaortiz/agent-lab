@@ -1,6 +1,8 @@
 """Temperature conversion between Celsius, Fahrenheit, Kelvin and Rankine."""
 
+import argparse
 import math
+import sys
 from collections.abc import Iterable
 
 
@@ -91,3 +93,42 @@ def to_all_units(value: float, unit: str) -> dict[str, float]:
         "K": convert_temperature(value, unit, "K"),
         "R": convert_temperature(value, unit, "R"),
     }
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Command line entry point: temperature.py VALUE FROM_UNIT TO_UNIT.
+
+    Prints the converted value rounded to 2 decimals and its unit. On bad input
+    prints a short error to stderr and returns a non-zero exit code.
+    """
+    parser = argparse.ArgumentParser(
+        prog="temperature.py",
+        description="Convert a temperature between C, F, K and R.",
+        epilog="example: python temperature.py 25 C F",
+    )
+    parser.add_argument("value", help="temperature to convert, e.g. 25")
+    parser.add_argument("from_unit", help="unit to convert from: C, F, K or R")
+    parser.add_argument("to_unit", help="unit to convert to: C, F, K or R")
+    args = parser.parse_args(argv)
+
+    try:
+        value = float(args.value)
+    except ValueError:
+        print(f"Error: {args.value!r} is not a number", file=sys.stderr)
+        return 1
+    if math.isinf(value):
+        print(f"Error: {args.value!r} is not a finite number", file=sys.stderr)
+        return 1
+
+    try:
+        result = convert_temperature(value, args.from_unit, args.to_unit)
+    except ValueError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+
+    print(f"{result:.2f} {args.to_unit.upper()}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
