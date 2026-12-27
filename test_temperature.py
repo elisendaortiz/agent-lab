@@ -61,3 +61,9 @@ def test_unknown_unit_raises(from_unit, to_unit):
 def test_below_absolute_zero_raises(from_unit, to_unit):
     with pytest.raises(ValueError, match="below absolute zero"):
         convert_temperature(ABSOLUTE_ZERO[from_unit] - 0.01, from_unit, to_unit)
+
+
+@pytest.mark.parametrize("from_unit, to_unit", UNIT_PAIRS)
+def test_nan_raises(from_unit, to_unit):
+    with pytest.raises(ValueError, match="NaN"):
+        convert_temperature(float("nan"), from_unit, to_unit)
