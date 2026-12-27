@@ -1,6 +1,6 @@
 import pytest
 
-from temperature import convert_temperature
+from temperature import convert_temperature, convert_temperatures
 
 ABSOLUTE_ZERO = {"C": -273.15, "F": -459.67, "K": 0, "R": 0}
 UNIT_PAIRS = [(a, b) for a in "CFKR" for b in "CFKR"]
@@ -74,3 +74,55 @@ def test_below_absolute_zero_raises(from_unit, to_unit):
 def test_nan_raises(from_unit, to_unit):
     with pytest.raises(ValueError, match="NaN"):
         convert_temperature(float("nan"), from_unit, to_unit)
+
+
+@pytest.mark.parametrize("from_unit, to_unit", UNIT_PAIRS)
+def test_list_matches_single_conversions(from_unit, to_unit):
+    values = [ABSOLUTE_ZERO[from_unit], 0, 25.5, 100]
+    expected = [convert_temperature(v, from_unit, to_unit) for v in values]
+    assert convert_temperatures(values, from_unit, to_unit) == expected
+
+
+def test_list_known_values():
+    assert convert_temperatures([0, 100, -40], "C", "F") == pytest.approx(
+        [32, 212, -40]
+    )
+
+
+def test_list_empty_returns_empty_list():
+    assert convert_temperatures([], "C", "F") == []
+
+
+def test_list_returns_a_list():
+    assert isinstance(convert_temperatures((1, 2), "C", "K"), list)
+
+
+def test_list_unknown_unit_raises():
+    with pytest.raises(ValueError, match="Unknown unit"):
+        convert_temperatures([1], "X", "C")
+
+
+def test_list_below_absolute_zero_raises():
+    with pytest.raises(ValueError, match="below absolute zero"):
+        convert_temperatures([10, -300], "C", "K")
+
+
+def test_list_nan_raises():
+    with pytest.raises(ValueError, match="NaN"):
+        convert_temperatures([1, float("nan")], "C", "K")
+
+
+def test_list_error_includes_position_below_absolute_zero():
+    with pytest.raises(ValueError, match=r"position 1: .*below absolute zero"):
+        convert_temperatures([10, -300, 5], "C", "K")
+
+
+def test_list_error_includes_position_nan():
+    with pytest.raises(ValueError, match=r"position 2: .*NaN"):
+        convert_temperatures([1, 2, float("nan")], "C", "K")
+
+
+def test_list_unknown_unit_error_has_no_position():
+    with pytest.raises(ValueError) as info:
+        convert_temperatures([1, 2], "X", "C")
+    assert "position" not in str(info.value)
