@@ -140,6 +140,10 @@ def test_list_unknown_unit_error_has_no_position():
         (480, "R", True),
         (500, "R", False),
         (-10, "c", True),
+        (0, "C", True),
+        (32, "F", True),
+        (273.15, "K", True),
+        (491.67, "R", True),
     ],
 )
 def test_is_freezing(value, unit, expected):

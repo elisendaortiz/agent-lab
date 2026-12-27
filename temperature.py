@@ -73,4 +73,4 @@ def is_freezing(value: float, unit: str) -> bool:
 
     Units and errors are the same as for convert_temperature.
     """
-    return convert_temperature(value, unit, "C") < 0
+    return convert_temperature(value, unit, "C") <= 0
