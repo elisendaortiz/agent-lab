@@ -1,0 +1,34 @@
+"""Temperature conversion between Celsius, Fahrenheit and Kelvin."""
+
+
+def convert_temperature(value: float, from_unit: str, to_unit: str) -> float:
+    """Convert a temperature between units.
+
+    Units are "C", "F" or "K", in either case. The result is not rounded.
+
+    Raises:
+        ValueError: If a unit is unknown or value is below absolute zero.
+    """
+    source = from_unit.upper()
+    target = to_unit.upper()
+    for original, unit in ((from_unit, source), (to_unit, target)):
+        if unit not in ("C", "F", "K"):
+            raise ValueError(f"Unknown unit {original!r}: expected 'C', 'F' or 'K'")
+
+    if source == "C":
+        kelvin = value + 273.15
+    elif source == "F":
+        kelvin = (value + 459.67) * 5 / 9
+    else:
+        kelvin = value
+
+    if kelvin < 0:
+        raise ValueError(f"{value} {source} is below absolute zero")
+
+    if source == target:
+        return value
+    if target == "C":
+        return kelvin - 273.15
+    if target == "F":
+        return kelvin * 9 / 5 - 459.67
+    return kelvin

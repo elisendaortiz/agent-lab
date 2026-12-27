@@ -1,0 +1,63 @@
+import pytest
+
+from temperature import convert_temperature
+
+ABSOLUTE_ZERO = {"C": -273.15, "F": -459.67, "K": 0}
+UNIT_PAIRS = [(a, b) for a in "CFK" for b in "CFK"]
+
+
+@pytest.mark.parametrize(
+    "value, from_unit, to_unit, expected",
+    [
+        (0, "C", "F", 32),
+        (100, "C", "F", 212),
+        (-40, "C", "F", -40),
+        (0, "C", "K", 273.15),
+        (100, "C", "K", 373.15),
+        (32, "F", "C", 0),
+        (212, "F", "C", 100),
+        (-40, "F", "C", -40),
+        (32, "F", "K", 273.15),
+        (212, "F", "K", 373.15),
+        (273.15, "K", "C", 0),
+        (373.15, "K", "C", 100),
+        (273.15, "K", "F", 32),
+        (373.15, "K", "F", 212),
+    ],
+)
+def test_known_values(value, from_unit, to_unit, expected):
+    result = convert_temperature(value, from_unit, to_unit)
+    assert result == pytest.approx(expected, abs=1e-9)
+
+
+@pytest.mark.parametrize("from_unit, to_unit", UNIT_PAIRS)
+def test_absolute_zero(from_unit, to_unit):
+    result = convert_temperature(ABSOLUTE_ZERO[from_unit], from_unit, to_unit)
+    assert result == ABSOLUTE_ZERO[to_unit]
+
+
+@pytest.mark.parametrize("unit", ["C", "F", "K"])
+def test_same_unit_returns_value_unchanged(unit):
+    assert convert_temperature(12.3, unit, unit) == 12.3
+
+
+def test_units_are_case_insensitive():
+    assert convert_temperature(100, "c", "f") == pytest.approx(212)
+
+
+@pytest.mark.parametrize("from_unit, to_unit", UNIT_PAIRS)
+def test_round_trip(from_unit, to_unit):
+    converted = convert_temperature(56.7, from_unit, to_unit)
+    assert convert_temperature(converted, to_unit, from_unit) == pytest.approx(56.7)
+
+
+@pytest.mark.parametrize("from_unit, to_unit", [("X", "C"), ("C", "X"), ("", "K")])
+def test_unknown_unit_raises(from_unit, to_unit):
+    with pytest.raises(ValueError, match="Unknown unit"):
+        convert_temperature(300, from_unit, to_unit)
+
+
+@pytest.mark.parametrize("from_unit, to_unit", UNIT_PAIRS)
+def test_below_absolute_zero_raises(from_unit, to_unit):
+    with pytest.raises(ValueError, match="below absolute zero"):
+        convert_temperature(ABSOLUTE_ZERO[from_unit] - 0.01, from_unit, to_unit)
