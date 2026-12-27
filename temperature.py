@@ -1,7 +1,6 @@
 """Temperature conversion between Celsius, Fahrenheit, Kelvin and Rankine."""
 
 import math
-from collections.abc import Iterable
 
 
 def convert_temperature(value: float, from_unit: str, to_unit: str) -> float:
@@ -44,17 +43,3 @@ def convert_temperature(value: float, from_unit: str, to_unit: str) -> float:
     if target == "R":
         return kelvin * 9 / 5
     return kelvin
-
-
-def convert_temperatures(
-    values: Iterable[float], from_unit: str, to_unit: str
-) -> list[float]:
-    """Convert a list of temperatures between units.
-
-    Each value is converted with convert_temperature, so the same units and
-    rules apply. An empty list returns an empty list.
-
-    Raises:
-        ValueError: If convert_temperature raises it for any value.
-    """
-    return [convert_temperature(value, from_unit, to_unit) for value in values]
