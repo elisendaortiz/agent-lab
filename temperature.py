@@ -53,6 +53,16 @@ def convert_temperatures(
     """Convert each temperature in values between units and return a list.
 
     Each value goes through convert_temperature, so an invalid value raises the
-    same ValueError. An empty input returns an empty list.
+    same ValueError, with the position of the bad value added to the message.
+    Unit errors do not depend on the value, so they are raised unchanged.
+    An empty input returns an empty list.
     """
-    return [convert_temperature(value, from_unit, to_unit) for value in values]
+    result = []
+    for index, value in enumerate(values):
+        try:
+            result.append(convert_temperature(value, from_unit, to_unit))
+        except ValueError as error:
+            # 0 C/F/K/R is valid in every unit, so this only fails for bad units.
+            convert_temperature(0.0, from_unit, to_unit)
+            raise ValueError(f"Invalid value at position {index}: {error}") from error
+    return result

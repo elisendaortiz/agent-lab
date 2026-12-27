@@ -110,3 +110,19 @@ def test_list_below_absolute_zero_raises():
 def test_list_nan_raises():
     with pytest.raises(ValueError, match="NaN"):
         convert_temperatures([1, float("nan")], "C", "K")
+
+
+def test_list_error_includes_position_below_absolute_zero():
+    with pytest.raises(ValueError, match=r"position 1: .*below absolute zero"):
+        convert_temperatures([10, -300, 5], "C", "K")
+
+
+def test_list_error_includes_position_nan():
+    with pytest.raises(ValueError, match=r"position 2: .*NaN"):
+        convert_temperatures([1, 2, float("nan")], "C", "K")
+
+
+def test_list_unknown_unit_error_has_no_position():
+    with pytest.raises(ValueError) as info:
+        convert_temperatures([1, 2], "X", "C")
+    assert "position" not in str(info.value)
