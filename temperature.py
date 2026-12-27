@@ -35,5 +35,5 @@ def convert_temperature(value: float, from_unit: str, to_unit: str) -> float:
     if target == "C":
         return kelvin - 273.15
     if target == "F":
-        return kelvin * 9 / 5 - 459.67
+        return kelvin * 9 / 5 + 459.67
     return kelvin
