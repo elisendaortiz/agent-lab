@@ -145,3 +145,14 @@ def test_to_all_units(value, unit):
 def test_to_all_units_invalid_input_raises(value, unit, message):
     with pytest.raises(ValueError, match=message):
         to_all_units(value, unit)
+
+
+@pytest.mark.parametrize("unit", ["C", "F", "K", "R"])
+def test_to_all_units_absolute_zero(unit):
+    assert to_all_units(ABSOLUTE_ZERO[unit], unit) == pytest.approx(ABSOLUTE_ZERO, abs=1e-9)
+
+
+@pytest.mark.parametrize("unit", ["C", "F", "K", "R"])
+def test_to_all_units_just_below_absolute_zero_raises(unit):
+    with pytest.raises(ValueError, match="below absolute zero"):
+        to_all_units(ABSOLUTE_ZERO[unit] - 0.001, unit)
