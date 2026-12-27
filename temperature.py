@@ -68,6 +68,14 @@ def convert_temperatures(
     return result
 
 
+def is_freezing(value: float, unit: str) -> bool:
+    """True at or below the freezing point of water.
+
+    Units and errors are the same as for convert_temperature.
+    """
+    return convert_temperature(value, unit, "C") <= 0
+
+
 def to_all_units(value: float, unit: str) -> dict[str, float]:
     """Return the temperature in every supported unit, keyed by "C", "F", "K" and "R".
 
