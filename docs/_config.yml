@@ -1,0 +1,11 @@
+title: "agent-lab: Claude Code with Git and GitHub"
+url: https://elisendaortiz.github.io
+baseurl: /agent-lab
+theme: jekyll-theme-cayman
+permalink: pretty
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
