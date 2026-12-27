@@ -1,6 +1,7 @@
 ---
-lesson: 6
-title: "the full loop"
+layout: default
+title: "Lesson 6: the full loop"
+nav_order: 6
 ---
 
 # Lesson 6: the full loop

@@ -1,6 +1,7 @@
 ---
-lesson: 1
-title: "open a PR"
+layout: default
+title: "Lesson 1: open a PR"
+nav_order: 1
 ---
 
 # Lesson 1: open a PR

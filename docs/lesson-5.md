@@ -1,6 +1,7 @@
 ---
-lesson: 5
-title: "hands-off upkeep"
+layout: default
+title: "Lesson 5: hands-off upkeep"
+nav_order: 5
 ---
 
 # Lesson 5: hands-off upkeep

@@ -1,6 +1,7 @@
 ---
-lesson: 2
-title: "review, fix, merge"
+layout: default
+title: "Lesson 2: review, fix, merge"
+nav_order: 2
 ---
 
 # Lesson 2: review, fix, merge

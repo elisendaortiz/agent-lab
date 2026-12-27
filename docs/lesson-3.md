@@ -1,6 +1,7 @@
 ---
-lesson: 3
-title: "guardrails"
+layout: default
+title: "Lesson 3: guardrails"
+nav_order: 3
 ---
 
 # Lesson 3: guardrails

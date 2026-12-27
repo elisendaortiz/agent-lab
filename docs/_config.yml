@@ -1,11 +1,13 @@
 title: "agent-lab: Claude Code with Git and GitHub"
 url: https://elisendaortiz.github.io
 baseurl: /agent-lab
-theme: jekyll-theme-cayman
 permalink: pretty
 
-defaults:
-  - scope:
-      path: ""
-    values:
-      layout: default
+remote_theme: just-the-docs/just-the-docs@v0.12.0
+plugins:
+  - jekyll-remote-theme
+  - jekyll-seo-tag
+  - jekyll-include-cache
+
+search_enabled: true
+enable_copy_code_button: true
