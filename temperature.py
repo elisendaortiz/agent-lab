@@ -74,3 +74,20 @@ def is_freezing(value: float, unit: str) -> bool:
     Units and errors are the same as for convert_temperature.
     """
     return convert_temperature(value, unit, "C") <= 0
+
+
+def to_all_units(value: float, unit: str) -> dict[str, float]:
+    """Return the temperature in every supported unit, keyed by "C", "F", "K" and "R".
+
+    Units and errors are the same as for convert_temperature.
+
+    For example, to_all_units(100, "C") returns approximately (results are not rounded):
+
+        {"C": 100, "F": 212, "K": 373.15, "R": 671.67}
+    """
+    return {
+        "C": convert_temperature(value, unit, "C"),
+        "F": convert_temperature(value, unit, "F"),
+        "K": convert_temperature(value, unit, "K"),
+        "R": convert_temperature(value, unit, "R"),
+    }

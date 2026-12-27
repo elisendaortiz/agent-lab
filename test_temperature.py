@@ -1,6 +1,6 @@
 import pytest
 
-from temperature import convert_temperature, convert_temperatures, is_freezing
+from temperature import convert_temperature, convert_temperatures, is_freezing, to_all_units
 
 ABSOLUTE_ZERO = {"C": -273.15, "F": -459.67, "K": 0, "R": 0}
 UNIT_PAIRS = [(a, b) for a in "CFKR" for b in "CFKR"]
@@ -150,6 +150,12 @@ def test_is_freezing(value, unit, expected):
     assert is_freezing(value, unit) is expected
 
 
+@pytest.mark.parametrize("value, unit", [(100, "C"), (212, "F"), (373.15, "K"), (671.67, "R"), (100, "c")])
+def test_to_all_units(value, unit):
+    expected = {"C": 100, "F": 212, "K": 373.15, "R": 671.67}
+    assert to_all_units(value, unit) == pytest.approx(expected)
+
+
 @pytest.mark.parametrize(
     "value, unit, message",
     [
@@ -161,3 +167,27 @@ def test_is_freezing(value, unit, expected):
 def test_is_freezing_invalid_input_raises(value, unit, message):
     with pytest.raises(ValueError, match=message):
         is_freezing(value, unit)
+
+
+@pytest.mark.parametrize(
+    "value, unit, message",
+    [
+        (1, "X", "Unknown unit"),
+        (-300, "C", "below absolute zero"),
+        (float("nan"), "C", "NaN"),
+    ],
+)
+def test_to_all_units_invalid_input_raises(value, unit, message):
+    with pytest.raises(ValueError, match=message):
+        to_all_units(value, unit)
+
+
+@pytest.mark.parametrize("unit", ["C", "F", "K", "R"])
+def test_to_all_units_absolute_zero(unit):
+    assert to_all_units(ABSOLUTE_ZERO[unit], unit) == pytest.approx(ABSOLUTE_ZERO, abs=1e-9)
+
+
+@pytest.mark.parametrize("unit", ["C", "F", "K", "R"])
+def test_to_all_units_just_below_absolute_zero_raises(unit):
+    with pytest.raises(ValueError, match="below absolute zero"):
+        to_all_units(ABSOLUTE_ZERO[unit] - 0.001, unit)
