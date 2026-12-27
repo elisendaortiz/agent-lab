@@ -126,6 +126,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Error: {error}", file=sys.stderr)
         return 1
 
+    if not math.isfinite(result):
+        print("Error: result is too large to represent", file=sys.stderr)
+        return 1
+
+    # Adding 0.0 turns -0.0 into 0.0 so tiny negatives print as 0.00.
+    result = round(result, 2) + 0.0
     print(f"{result:.2f} {args.to_unit.upper()}")
     return 0
 

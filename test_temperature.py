@@ -204,8 +204,20 @@ def test_cli_accepts_lowercase_units_and_negative_values(capsys):
 
 
 def test_cli_rounds_to_two_decimals(capsys):
-    assert main(["0", "C", "K"]) == 0
-    assert capsys.readouterr().out == "273.15 K\n"
+    assert main(["1", "F", "C"]) == 0
+    assert capsys.readouterr().out == "-17.22 C\n"
+
+
+def test_cli_prints_zero_instead_of_negative_zero(capsys):
+    assert main(["-0.001", "C", "C"]) == 0
+    assert capsys.readouterr().out == "0.00 C\n"
+
+
+def test_cli_overflowing_result_prints_error_and_fails(capsys):
+    assert main(["1e308", "C", "F"]) != 0
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "Error" in captured.err
 
 
 @pytest.mark.parametrize(
